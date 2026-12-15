@@ -57,10 +57,10 @@ export const CATEGORIES: CategoryInfo[] = [
 ];
 
 export const HERO_PROMPTS = [
-  'A laptop under ₹60,000 for programming',
-  'A smartphone with an excellent camera',
-  'Comfortable headphones for travelling',
-  'Running shoes under ₹3,000',
+  { label: 'Laptop under ₹60k', query: 'A laptop under ₹60,000 for programming' },
+  { label: 'Phone for photos', query: 'A smartphone with an excellent camera' },
+  { label: 'Travel headphones', query: 'Comfortable headphones for travelling' },
+  { label: 'Shoes under ₹3k', query: 'Running shoes under ₹3,000' },
 ];
 
 export const ASSISTANT_PROMPTS = [

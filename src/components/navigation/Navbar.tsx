@@ -7,7 +7,6 @@ import { FindoraLogo } from '../common/FindoraLogo';
 
 const NAV_LINKS = [
   { label: 'Discover', to: '/explore' },
-  { label: 'Categories', to: '/#categories' },
   { label: 'AI Assistant', to: '/assistant' },
   { label: 'Compare', to: '/compare' },
 ];
@@ -30,21 +29,6 @@ export function Navbar() {
     setMobileOpen(false);
   }, [location.pathname, location.hash]);
 
-  const handleNavClick = (to: string) => {
-    if (to === '/#categories') {
-      if (location.pathname === '/') {
-        document.getElementById('categories')?.scrollIntoView({ behavior: 'smooth' });
-      } else {
-        navigate('/');
-        setTimeout(() => {
-          document.getElementById('categories')?.scrollIntoView({ behavior: 'smooth' });
-        }, 120);
-      }
-      return;
-    }
-    navigate(to);
-  };
-
   return (
     <header
       className={`sticky top-0 z-40 transition-colors duration-200 ${
@@ -66,14 +50,12 @@ export function Navbar() {
         {/* Zone 2: Clean Single-Line Nav Links */}
         <nav aria-label="Primary Navigation" className="hidden md:flex items-center gap-7">
           {NAV_LINKS.map((item) => {
-            const isCategories = item.to === '/#categories';
-            const isActive =
-              !isCategories && location.pathname.startsWith(item.to);
+            const isActive = location.pathname.startsWith(item.to);
             return (
               <button
                 key={item.label}
                 type="button"
-                onClick={() => handleNavClick(item.to)}
+                onClick={() => navigate(item.to)}
                 className={`relative py-1 text-sm font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E85D36] ${
                   isActive
                     ? 'text-[#302B28]'
@@ -161,7 +143,7 @@ export function Navbar() {
                 type="button"
                 onClick={() => {
                   setMobileOpen(false);
-                  handleNavClick(item.to);
+                  navigate(item.to);
                 }}
                 className="block w-full text-left py-2.5 px-2 rounded-lg text-base font-medium text-[#302B28] hover:bg-[#F0EDE6]"
               >

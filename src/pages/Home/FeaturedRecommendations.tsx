@@ -1,72 +1,83 @@
 import { useState } from 'react';
-import { motion } from 'motion/react';
+import { ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
-import { AnimatedTabs, BlurFade } from '../../components/animations/MotionPrimitives';
 import { ProductCard } from '../../components/products/ProductCard';
 
-type CollectionTab = 'For You' | 'Trending' | 'Best Value' | 'Budget Picks';
+const COLLECTIONS = [
+  { tag: 'For You', label: 'Featured' },
+  { tag: 'Trending', label: 'Trending' },
+  { tag: 'Best Value', label: 'Best Value' },
+  { tag: 'Budget Picks', label: 'Budget Picks' },
+] as const;
 
-const TABS: CollectionTab[] = ['For You', 'Trending', 'Best Value', 'Budget Picks'];
+type Collection = (typeof COLLECTIONS)[number]['tag'];
 
 export function FeaturedRecommendations() {
   const { products } = useApp();
-  const [activeTab, setActiveTab] = useState<CollectionTab>('For You');
-
-  const items = products
-    .filter((p) => p.collectionTags.includes(activeTab))
-    .slice(0, 5);
+  const [collection, setCollection] = useState<Collection>('For You');
+  const items = products.filter((product) => product.collectionTags.includes(collection)).slice(0, 6);
 
   return (
-    <section className="py-16 md:py-22">
-      <div className="max-w-[1280px] mx-auto px-5 md:px-8">
-        <BlurFade>
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#E85D36]">
-                Featured Recommendations
-              </p>
-              <h2 className="mt-2 font-display text-2xl md:text-4xl font-bold text-[#302B28]">
-                Products worth your attention.
-              </h2>
-              <p className="mt-2 text-sm md:text-base text-[#817970]">
-                Handpicked matches based on quality, value, and your preferences.
-              </p>
-            </div>
-
-            <AnimatedTabs
-              tabs={TABS}
-              activeTab={activeTab}
-              onChange={setActiveTab}
-              layoutGroupId="featured-collection"
-            />
+    <section aria-labelledby="featured-recommendations" className="py-12 sm:py-16">
+      <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+          <div>
+            <h2 id="featured-recommendations" className="text-3xl font-bold leading-tight text-espresso sm:text-4xl">
+              Product picks
+            </h2>
+            <p className="mt-2 max-w-lg text-sm leading-relaxed text-[#6F665D] sm:text-base">
+              See each product’s strengths and tradeoffs before you compare.
+            </p>
           </div>
-        </BlurFade>
-
-        <motion.div
-          key={activeTab}
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-          className="grid grid-cols-1 md:grid-cols-3 gap-6"
-        >
-          {items.map((product, index) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              matchScore={product.specs.valueScore}
-              featured={index === 0}
-            />
-          ))}
-        </motion.div>
-
-        <div className="mt-10 text-center">
           <Link
             to="/explore"
-            className="inline-flex items-center justify-center px-6 py-3 rounded-xl border border-[#E8E5DE] bg-white hover:bg-[#F0EDE6] text-sm font-medium text-[#302B28] transition-colors"
+            className="inline-flex min-h-10 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-espresso transition-colors hover:text-[#923B2B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-espresso"
           >
-            Browse full catalog ({products.length} products)
+            View all products
+            <ArrowUpRight className="size-4" aria-hidden="true" />
           </Link>
+        </div>
+
+        <div className="mb-5 mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-t border-stone pt-4">
+          <div role="group" aria-label="Product collections" className="flex flex-wrap gap-2">
+            {COLLECTIONS.map(({ tag, label }) => {
+              const isActive = collection === tag;
+
+              return (
+                <button
+                  key={tag}
+                  type="button"
+                  aria-pressed={isActive}
+                  aria-controls="featured-products"
+                  onClick={() => setCollection(tag)}
+                  className={`min-h-10 cursor-pointer rounded-full border px-3.5 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-espresso ${
+                    isActive
+                      ? 'border-[#B8826F] bg-[#F5DBCB] text-[#682D20]'
+                      : 'border-stone bg-white text-espresso hover:border-[#BEB0A3] hover:bg-porcelain'
+                  }`}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+
+          <p className="text-sm text-[#6F665D]" role="status">
+            {items.length} {items.length === 1 ? 'pick' : 'picks'}
+            {items.some((product) => product.isSampleData) && ' · Includes sample data'}
+          </p>
+        </div>
+
+        <div id="featured-products" className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {items.map((product) => (
+            <ProductCard key={product.id} product={product} variant="recommendation" />
+          ))}
+          {items.length === 0 && (
+            <p className="col-span-full rounded-2xl border border-stone bg-white px-6 py-8 text-sm text-[#6F665D]">
+              No picks in this collection yet. Try another collection or browse the catalog.
+            </p>
+          )}
         </div>
       </div>
     </section>
